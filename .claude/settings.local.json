@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:4000/health)",
+      "Bash(curl -s http://localhost:4000/health)",
+      "Bash(curl -s --max-time 5 -o /dev/null -w \"%{http_code}\" http://192.168.1.9:4000/health)",
+      "Bash(ipconfig)",
+      "Bash(curl -s -w \"\\\\n---status: %{http_code}\\\\n\" http://192.168.1.9:4000/agents -H \"x-demo-user-id: demo-user\")",
+      "Bash(curl -s -i -X OPTIONS http://192.168.1.9:4000/agents -H \"Origin: http://localhost:8081\" -H \"Access-Control-Request-Method: POST\" -H \"Access-Control-Request-Headers: content-type,authorization,x-demo-user-id\" --max-time 5)",
+      "Bash(powershell -Command \"Get-NetFirewallPortFilter | Where-Object LocalPort -eq '4000' | Select-Object -First 5\")",
+      "Bash(curl -s -w \"\\\\n---status: %{http_code}\\\\n\" -X POST http://192.168.1.9:4000/agents -H \"Content-Type: application/json\" -H \"Authorization: Bearer fake-token\" -d '{\"topic\":\"test\"}' --max-time 10)",
+      "Bash(powershell -Command \"Get-NetTCPConnection -LocalPort 4000 -ErrorAction SilentlyContinue | Select-Object OwningProcess\")",
+      "Bash(powershell -Command \"Get-NetTCPConnection -LocalPort 8081 -ErrorAction SilentlyContinue | Select-Object OwningProcess -First 1; Get-Process -Id 17772 | Select-Object Path\")",
+      "Bash(powershell -Command \"Get-Process -Id 17772 -ErrorAction SilentlyContinue | Format-List Id,ProcessName,Path; Get-Process -Id 18016 -ErrorAction SilentlyContinue | Format-List Id,ProcessName,Path\")",
+      "Bash(curl -s -w \"\\\\ntime=%{time_total}s\\\\n\" --max-time 10 -X POST http://192.168.1.9:4000/agents -H \"Content-Type: application/json\" -H \"x-demo-user-id: demo-user\" -d '{\"topic\":\"hi\"}')",
+      "Bash(curl -s -w \"\\\\ntime=%{time_total}s\\\\n\" --max-time 15 -X POST http://192.168.1.9:4000/agents -H \"Content-Type: application/json\" -H \"Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.invalid.token\" -d '{\"topic\":\"hi\"}')",
+      "Bash(powershell -Command \"Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile','-Command','New-NetFirewallRule -DisplayName \\\\\"AgentHub API 4000\\\\\" -Direction Inbound -Protocol TCP -LocalPort 4000 -Action Allow -Profile Private,Public | Out-Null; Write-Host DONE'\")",
+      "Bash(powershell -Command \"Get-NetFirewallRule -DisplayName 'AgentHub API 4000' -ErrorAction SilentlyContinue | Select-Object DisplayName,Enabled,Direction,Action,Profile\")",
+      "Bash(powershell -Command \"Get-NetConnectionProfile | Select-Object Name,InterfaceAlias,NetworkCategory\")",
+      "Bash(curl -s -w \"\\\\nstatus=%{http_code} time=%{time_total}s\\\\n\" --max-time 5 http://localhost:4000/health)",
+      "Bash(curl -s -w \"\\\\nstatus=%{http_code} time=%{time_total}s\\\\n\" --max-time 5 http://192.168.1.9:4000/health)",
+      "Bash(powershell -Command \"Get-Process node -ErrorAction SilentlyContinue | Select-Object Id,ProcessName\")",
+      "Bash(npm run *)",
+      "Bash(curl -s -w \"\\\\nstatus=%{http_code}\\\\n\" --max-time 5 http://192.168.1.9:4000/health)",
+      "Bash(powershell -Command \"Get-NetFirewallRule -DisplayName 'AgentHub API 4000' | Format-List DisplayName,Enabled,Direction,Action,Profile,Status\")",
+      "Bash(powershell -Command 'Get-NetFirewallRule -Direction Inbound -Action Block -Enabled True -ErrorAction SilentlyContinue | ForEach-Object { $app = $_ | Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue; if \\($app.Program -like '\\\\''*node*'\\\\''\\) { [PSCustomObject]@{Name=$_.DisplayName; Program=$app.Program; Profile=$_.Profile} } } | Format-Table -AutoSize')",
+      "Bash(powershell -Command 'Get-NetFirewallRule -Direction Inbound -Enabled True -ErrorAction SilentlyContinue | ForEach-Object { $app = $_ | Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue; $port = $_ | Get-NetFirewallPortFilter -ErrorAction SilentlyContinue; if \\($app.Program -like '\\\\''*node*'\\\\'' -or $port.LocalPort -in '\\\\''4000'\\\\'','\\\\''8081'\\\\''\\) { [PSCustomObject]@{Name=$_.DisplayName; Action=$_.Action; Program=$app.Program; Port=$port.LocalPort; Profile=$_.Profile} } } | Format-Table -AutoSize')",
+      "Bash(powershell -Command \"Get-NetFirewallRule -DisplayName 'Node.js JavaScript Runtime' -Action Block -ErrorAction SilentlyContinue | Format-List Name,DisplayName,Enabled,Action,Direction,Profile,Protocol,LocalPort,EdgeTraversalPolicy,InterfaceType\")",
+      "Bash(powershell -Command \"Get-NetFirewallRule -DisplayName 'Node.js JavaScript Runtime' -ErrorAction SilentlyContinue | Where-Object Action -eq 'Block' | Format-List Name,DisplayName,Enabled,Action,Direction,Profile\")",
+      "Bash(powershell -Command \"Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile','-Command','Get-NetFirewallRule -DisplayName \\\\\"Node.js JavaScript Runtime\\\\\" -ErrorAction SilentlyContinue | Where-Object Action -eq \\\\\"Block\\\\\" | Remove-NetFirewallRule; Set-NetFirewallRule -DisplayName \\\\\"AgentHub API 4000\\\\\" -Profile Any; Write-Host DONE'\")",
+      "Bash(powershell -Command \"Get-NetFirewallRule -DisplayName 'Node.js JavaScript Runtime' -ErrorAction SilentlyContinue | Where-Object Action -eq 'Block' | Select-Object DisplayName,Action,Enabled; Write-Host '---'; Get-NetFirewallRule -DisplayName 'AgentHub API 4000' | Select-Object DisplayName,Action,Profile,Enabled\")",
+      "Bash(powershell -Command \"Get-NetFirewallRule -DisplayName 'Node.js JavaScript Runtime' -ErrorAction SilentlyContinue | Where-Object Action -eq 'Block' | Select-Object DisplayName,Action\")",
+      "Bash(powershell -Command \"Get-NetFirewallRule -DisplayName 'Node.js JavaScript Runtime' -ErrorAction SilentlyContinue | Where-Object Action -eq 'Block' | Measure-Object | Select-Object -ExpandProperty Count; Write-Host '---'; Get-NetFirewallRule -DisplayName 'AgentHub API 4000' | Select-Object Action,Profile,Enabled\")",
+      "Bash(node -e \"import\\('dotenv/config'\\).then\\(\\(\\) => console.log\\('KEY_SET:', !!process.env.ANTHROPIC_API_KEY, 'MODEL:', process.env.ANTHROPIC_MODEL\\)\\)\")",
+      "Bash(node -e \"import\\('dotenv/config'\\).then\\(\\(\\) => { const keys = Object.keys\\(process.env\\).filter\\(k => k.startsWith\\('ANTHROPIC'\\) || k.startsWith\\('CLERK'\\) || k === 'PORT' || k === 'MONGODB_URI'\\); console.log\\(JSON.stringify\\(keys, null, 2\\)\\); console.log\\('KEY value length:', \\(process.env.ANTHROPIC_API_KEY||''\\).length\\); }\\)\")",
+      "Bash(node -e \"console.log\\('ANTHROPIC_API_KEY from shell:', JSON.stringify\\(process.env.ANTHROPIC_API_KEY\\)\\); console.log\\('ANTHROPIC_BASE_URL from shell:', JSON.stringify\\(process.env.ANTHROPIC_BASE_URL\\)\\)\")",
+      "Bash(curl -s --max-time 5 http://localhost:4000/health)",
+      "Bash(node -e \"import\\('./env.js'\\).then\\(\\(\\) => console.log\\('KEY length:', \\(process.env.ANTHROPIC_API_KEY||''\\).length, '| MODEL:', process.env.ANTHROPIC_MODEL\\)\\)\")",
+      "Bash(npx expo *)"
+    ]
+  }
+}
